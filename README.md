@@ -41,7 +41,11 @@ node scripts/review-server.js /path/to/ky sindresorhus/ky \
   3541888878c4d303a8bc2ad61815f4e048f55a5d /path/to/new-record.json
 ```
 
-For playback, serve a verified recording as `evaluation.json` alongside the built page and open `/?review=1`. Playback makes no model request. The synthetic recordings used for local QA are kept outside the served project source. Public hosting, judge access and a live model result are pending.
+For playback, serve a verified recording as `evaluation.json` alongside the built page and open `/?review=1`. Playback makes no model request. The synthetic recordings used for local QA are kept outside the served project source.
+
+### Recorded comparison (OpenAI GPT-6 Luna, 2026-12-05 KST)
+
+`public/evaluation.json` is a real run of `npm run record -- --provider openai` on the pinned Ky commit: model `gpt-6-luna`, seed 20261129, three responses per training question and one response per held-out question in each pass. Held-out macro F1 was 21.1% without steering and 28.4% with the generated steering document. Counting matched answer items per question, 5 of 20 questions improved, 2 got worse and 13 did not change. This is one run with one answer per question, so it says nothing about run-to-run variation or other repositories. The first attempt of the run failed on a transient request error and the second attempt completed; no partial record was kept.
 
 ## Kiro CLI comparison (recorded 2026-12-04)
 

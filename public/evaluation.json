@@ -1,0 +1,273 @@
+{
+  "version": 1,
+  "provenance": "openai",
+  "repository": "sindresorhus/ky",
+  "commit": "3541888878c4d303a8bc2ad61815f4e048f55a5d",
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-12-04T15:35:30.814Z",
+  "seed": 20261129,
+  "trainingRepeats": 3,
+  "heldOutRepeats": 1,
+  "heldOut": [
+    {
+      "id": "q-imp-b739b3c3",
+      "baseline": {
+        "matched": 0,
+        "expected": 1,
+        "answered": 2
+      },
+      "steered": {
+        "matched": 1,
+        "expected": 1,
+        "answered": 1
+      }
+    },
+    {
+      "id": "q-imp-73f59f4a",
+      "baseline": {
+        "matched": 0,
+        "expected": 1,
+        "answered": 1
+      },
+      "steered": {
+        "matched": 1,
+        "expected": 1,
+        "answered": 1
+      }
+    },
+    {
+      "id": "q-imp-b3c3797c",
+      "baseline": {
+        "matched": 0,
+        "expected": 2,
+        "answered": 1
+      },
+      "steered": {
+        "matched": 0,
+        "expected": 2,
+        "answered": 1
+      }
+    },
+    {
+      "id": "q-def-529a010d",
+      "baseline": {
+        "matched": 1,
+        "expected": 1,
+        "answered": 1
+      },
+      "steered": {
+        "matched": 0,
+        "expected": 1,
+        "answered": 1
+      }
+    },
+    {
+      "id": "q-call-f3edffea",
+      "baseline": {
+        "matched": 1,
+        "expected": 4,
+        "answered": 5
+      },
+      "steered": {
+        "matched": 1,
+        "expected": 4,
+        "answered": 2
+      }
+    },
+    {
+      "id": "q-imp-79c86fd9",
+      "baseline": {
+        "matched": 0,
+        "expected": 2,
+        "answered": 1
+      },
+      "steered": {
+        "matched": 0,
+        "expected": 2,
+        "answered": 1
+      }
+    },
+    {
+      "id": "q-def-eb2dc220",
+      "baseline": {
+        "matched": 0,
+        "expected": 1,
+        "answered": 1
+      },
+      "steered": {
+        "matched": 0,
+        "expected": 1,
+        "answered": 1
+      }
+    },
+    {
+      "id": "q-def-5ff1e2b4",
+      "baseline": {
+        "matched": 1,
+        "expected": 1,
+        "answered": 1
+      },
+      "steered": {
+        "matched": 1,
+        "expected": 1,
+        "answered": 1
+      }
+    },
+    {
+      "id": "q-call-cfbc8f56",
+      "baseline": {
+        "matched": 0,
+        "expected": 2,
+        "answered": 3
+      },
+      "steered": {
+        "matched": 1,
+        "expected": 2,
+        "answered": 3
+      }
+    },
+    {
+      "id": "q-call-fd9e5cf1",
+      "baseline": {
+        "matched": 0,
+        "expected": 1,
+        "answered": 1
+      },
+      "steered": {
+        "matched": 0,
+        "expected": 1,
+        "answered": 1
+      }
+    },
+    {
+      "id": "q-call-5c3c6412",
+      "baseline": {
+        "matched": 0,
+        "expected": 1,
+        "answered": 1
+      },
+      "steered": {
+        "matched": 0,
+        "expected": 1,
+        "answered": 1
+      }
+    },
+    {
+      "id": "q-imp-b186567a",
+      "baseline": {
+        "matched": 0,
+        "expected": 1,
+        "answered": 1
+      },
+      "steered": {
+        "matched": 0,
+        "expected": 1,
+        "answered": 1
+      }
+    },
+    {
+      "id": "q-def-32f3fd42",
+      "baseline": {
+        "matched": 1,
+        "expected": 1,
+        "answered": 1
+      },
+      "steered": {
+        "matched": 1,
+        "expected": 1,
+        "answered": 1
+      }
+    },
+    {
+      "id": "q-imp-6bdfee2c",
+      "baseline": {
+        "matched": 1,
+        "expected": 1,
+        "answered": 1
+      },
+      "steered": {
+        "matched": 0,
+        "expected": 1,
+        "answered": 2
+      }
+    },
+    {
+      "id": "q-def-9d956135",
+      "baseline": {
+        "matched": 0,
+        "expected": 1,
+        "answered": 1
+      },
+      "steered": {
+        "matched": 0,
+        "expected": 1,
+        "answered": 1
+      }
+    },
+    {
+      "id": "q-imp-a2beafe2",
+      "baseline": {
+        "matched": 0,
+        "expected": 2,
+        "answered": 1
+      },
+      "steered": {
+        "matched": 1,
+        "expected": 2,
+        "answered": 5
+      }
+    },
+    {
+      "id": "q-call-0caf1b95",
+      "baseline": {
+        "matched": 0,
+        "expected": 1,
+        "answered": 1
+      },
+      "steered": {
+        "matched": 1,
+        "expected": 1,
+        "answered": 2
+      }
+    },
+    {
+      "id": "q-call-4b263747",
+      "baseline": {
+        "matched": 0,
+        "expected": 1,
+        "answered": 2
+      },
+      "steered": {
+        "matched": 0,
+        "expected": 1,
+        "answered": 4
+      }
+    },
+    {
+      "id": "q-def-7f3d6aa2",
+      "baseline": {
+        "matched": 0,
+        "expected": 1,
+        "answered": 1
+      },
+      "steered": {
+        "matched": 0,
+        "expected": 1,
+        "answered": 1
+      }
+    },
+    {
+      "id": "q-imp-016b71e4",
+      "baseline": {
+        "matched": 0,
+        "expected": 1,
+        "answered": 1
+      },
+      "steered": {
+        "matched": 0,
+        "expected": 1,
+        "answered": 1
+      }
+    }
+  ]
+}
