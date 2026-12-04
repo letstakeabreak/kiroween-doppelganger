@@ -12,6 +12,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { join, resolve } from 'node:path';
@@ -94,13 +95,30 @@ class McpClient {
 let client;
 
 before(async () => {
+  // Fail fast with a clear message instead of waiting forever for a server that cannot start.
+  assert.ok(
+    existsSync(join(REPO_ROOT, 'mcp', 'repo-facts', 'node_modules')),
+    'The MCP server dependencies are missing. Run: npm ci --prefix mcp/repo-facts'
+  );
   const proc = spawn('node', [SERVER_PATH], {
     stdio: ['pipe', 'pipe', 'pipe'],
     cwd: REPO_ROOT,
   });
   client = new McpClient(proc);
   await new Promise((r) => setTimeout(r, 300)); // give server time to start
-  await client.initialize();
+  let timer;
+  try {
+    await Promise.race([
+      client.initialize(),
+      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('The MCP server did not answer within 10 seconds.')), 10_000); }),
+    ]);
+  } catch (error) {
+    await client.close();
+    client = undefined;
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
 });
 
 after(async () => {
