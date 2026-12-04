@@ -8,13 +8,14 @@ import { readEvaluation } from './review.js';
 import { buildFileRecords, selectFileEvidence } from './records.js';
 import {
   keepFileInView, markSelected, renderCoverage, renderFileIndex,
-  renderFileRecord, renderMap, renderRecordedEvaluation, renderStatus,
+  renderAgentSummary, renderFileRecord, renderMap, renderPreview, renderRecordedEvaluation, renderStatus,
 } from './ui.js';
 
 const SEED = 20261129;
 const sourceExtensions = /\.(js|ts|jsx|tsx|mjs|cjs)$/i;
 
 let analysis = null;
+let savedEvaluation = null;
 let selectedPath = null;
 let operation = null;
 
@@ -27,7 +28,9 @@ function syncActions() {
 function showRecord() {
   const record = analysis.index.records.get(selectedPath);
   const evidence = selectFileEvidence(record, analysis.source.get(selectedPath), analysis.questions);
-  renderFileRecord(el('record'), record, analysis.questions ? 'recorded' : 'unavailable', evidence);
+  renderFileRecord(el('record'), record, analysis.questions ? 'recorded' : 'unavailable', evidence, analysis.source.get(selectedPath));
+  const agent = el('record').querySelector('.dg-record__panel:last-child .dg-empty');
+  if (agent && savedEvaluation && analysis.repository === savedEvaluation.repository) renderAgentSummary(agent, savedEvaluation, evidence?.question?.id);
   markSelected(el('file-list'), selectedPath);
   markSelected(el('maps'), selectedPath);
   keepFileInView(el('file-list'), selectedPath);
@@ -111,7 +114,7 @@ async function analyseRepository(repoUrl) {
     }
 
     const evidence = questions ? buildSourceEvidence(questions, content.files) : null;
-    analysis = { questions, source: content.files, index: buildFileRecords(files) };
+    analysis = { questions, source: content.files, index: buildFileRecords(files), repository: repo.owner + '/' + repo.repo };
     selectedPath = evidence?.locations[0].filePath || analysis.index.paths[0];
     el('repository-title').textContent = repo.owner + '/' + repo.repo;
     renderCoverage(el('coverage'), files, questions, repo.truncated || content.truncated || files.length < sourcePaths.length, SEED);
@@ -122,6 +125,7 @@ async function analyseRepository(repoUrl) {
     renderStatus(el('question-status'), questions ? '' : questionNotice);
     el('limitation').textContent = 'The source scan covers JavaScript and TypeScript. Dynamic calls and reflection are outside the scan.';
     el('main').dataset.view = 'workspace';
+    el('review').hidden = true;
     el('workspace').hidden = false;
     showRecord();
     renderStatus(el('status'), 'Source analysis complete.', 'success');
@@ -139,18 +143,45 @@ async function reviewData(path, options) {
   return response.json();
 }
 
+let kiroRecord = null;
+function loadKiro() {
+  kiroRecord ??= reviewData('kiro-compare.json').catch(() => null);
+  return kiroRecord;
+}
+
+/** Question wording from the Kiro run, which used the same seed and repository. */
+async function questionTexts() {
+  const kiro = await loadKiro();
+  return new Map((kiro?.heldOut?.perQuestion ?? [])
+    .filter((row) => typeof row?.id === 'string' && typeof row.text === 'string')
+    .map((row) => [row.id, row.text]));
+}
+
+async function showPreview() {
+  const body = el('preview-body');
+  try {
+    const [evaluation, kiro] = await Promise.all([reviewData('evaluation.json').then(readEvaluation), loadKiro()]);
+    savedEvaluation = evaluation;
+    const sameRun = kiro && kiro.repository === evaluation.repository && kiro.commit === evaluation.commit;
+    renderPreview(body, evaluation, sameRun && Number.isFinite(kiro.heldOut?.meanF1WithSteering) ? kiro : null);
+  } catch {
+    el('preview').hidden = true;
+  }
+}
+
 async function openRecordedEvaluation() {
   el('review').hidden = false;
   el('review-title').focus();
   el('review').scrollIntoView({ block: 'start' });
   const status = el('review-status');
   renderStatus(status, 'Loading the comparison recording…', 'loading');
-  const [saved, session] = await Promise.allSettled([
+  const [saved, session, texts] = await Promise.allSettled([
     reviewData('evaluation.json').then(readEvaluation),
     reviewData('api/evaluation'),
+    questionTexts(),
   ]);
   if (saved.status === 'fulfilled') {
-    renderRecordedEvaluation(el('review-result'), saved.value);
+    renderRecordedEvaluation(el('review-result'), saved.value, texts.value);
     renderStatus(status, '');
   } else if (session.value?.status === 'ready') {
     el('review-run').hidden = false;
@@ -183,8 +214,16 @@ el('review-run').addEventListener('click', async () => {
 const repoForm = el('repo-form');
 repoForm.addEventListener('submit', (event) => {
   event.preventDefault();
-  const url = el('repo-url').value.trim();
-  if (url && !operation) void analyseRepository(url);
+  const input = el('repo-url');
+  const url = input.value.trim();
+  if (!url) {
+    input.setAttribute('aria-invalid', 'true');
+    renderStatus(el('status'), 'Enter a public GitHub repository URL, for example https://github.com/sindresorhus/ky.', 'error');
+    input.focus();
+    return;
+  }
+  input.removeAttribute('aria-invalid');
+  if (!operation) void analyseRepository(url);
 });
 syncActions();
 // Without a deployed evaluation.json there is nothing to open: hide the playback entry points instead of showing an error page.
@@ -192,5 +231,7 @@ fetch(new URL('evaluation.json', window.location.href), { method: 'HEAD', redire
   .then((response) => { if (!response.ok || !/json/i.test(response.headers.get('content-type') ?? '')) document.documentElement.classList.add('dg-no-recording'); })
   .catch(() => document.documentElement.classList.add('dg-no-recording'));
 if (new URLSearchParams(window.location.search).get('review') === '1') {
+  el('main').dataset.view = 'review';
   void openRecordedEvaluation();
 }
+void showPreview();

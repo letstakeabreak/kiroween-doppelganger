@@ -4,7 +4,7 @@ Doppelgänger lets developers inspect whether an AI agent's answers about a repo
 
 ## Interface
 
-The workspace uses warm paper `#F8F7F3`, graphite `#1F2123` and indigo `#2545B8`. Design Korea's printed wayfinding informs the single starting action and typographic order. The paired VESA speaker photographs informed the decision to use the same file positions in both repository maps.
+The interface uses white `#FFFFFF`, grey surfaces `#F5F5F7`, graphite `#1F2123` and blue `#0B65DF`. Green `#1A7F37` and red `#C4302B` mark improved and worse questions, always next to a text label. The first screen pairs the repository input with the recorded result, so the purpose is visible before any input. Source evidence shows the declaration line highlighted with three lines of context, in the manner of code review tools.
 
 The repository contains analysed files. A source question points to exact declaration lines in one or more files. Source evidence belongs to the selected file. A separate comparison view shows results from the pinned evaluation, including its source revision. The Node process holds the model credential for authorized runs.
 

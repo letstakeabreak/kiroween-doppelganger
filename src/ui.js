@@ -69,28 +69,44 @@ export function keepFileInView(container, path) {
   list.scrollTop += Math.min(bounds.top - viewport.top, 0) + Math.max(bounds.bottom - viewport.bottom, 0);
 }
 
-function renderSourceRecord(panel, record, evidence) {
+function renderCodeFrame(filePath, line, source, sourceText) {
+  const lines = typeof sourceText === 'string' ? sourceText.split(/\r?\n/) : null;
+  const first = lines ? Math.max(1, line - 3) : line;
+  const last = lines ? Math.min(lines.length, line + 3) : line;
+  const frame = htmlEl('div', { class: 'dg-code' });
+  const bar = htmlEl('div', { class: 'dg-code__bar' });
+  const pathLink = htmlEl('button', { type: 'button', class: 'dg-text-button dg-evidence__path' }, filePath + ':' + line);
+  bar.append(pathLink);
+  const code = htmlEl('pre', { id: 'dg-source-line', tabindex: '-1', 'aria-label': 'Source declaration at line ' + line });
+  for (let number = first; number <= last; number += 1) {
+    const text = number === line ? source : lines[number - 1];
+    const row = htmlEl('span', { class: 'dg-code__line' + (number === line ? ' dg-code__line--hit' : '') });
+    row.append(htmlEl('span', { class: 'dg-code__number', 'aria-hidden': 'true' }, String(number)), htmlEl('code', {}, text || ' '));
+    code.append(row);
+  }
+  pathLink.addEventListener('click', () => code.focus());
+  frame.append(bar, code);
+  return frame;
+}
+
+function renderSourceRecord(panel, record, evidence, sourceText) {
   if (evidence) {
     const { filePath, line, source, question, split, locations } = evidence;
     const proof = htmlEl('div', { id: 'dg-source-evidence', class: 'dg-evidence' });
     if (question) {
       proof.dataset.questionId = question.id;
       proof.append(
-        htmlEl('p', { class: 'dg-caption dg-evidence__kind' }, split + ' question'),
+        htmlEl('p', { class: 'dg-tag' }, split + ' question'),
         htmlEl('p', { class: 'dg-evidence__question' }, question.text),
         htmlEl('p', { class: 'dg-caption' }, locations === 1 ? 'Expected source location' : 'One of ' + locations + ' expected source locations')
       );
     } else {
-      proof.append(htmlEl('p', { class: 'dg-caption dg-evidence__kind' }, 'Source declaration only'));
+      proof.append(htmlEl('p', { class: 'dg-tag' }, 'Declaration'));
     }
-    const code = htmlEl('pre', { id: 'dg-source-line', tabindex: '-1', 'aria-label': 'Source declaration at line ' + line });
-    code.append(htmlEl('code', {}, source));
-    const pathLink = htmlEl('button', { type: 'button', class: 'dg-text-button dg-evidence__path' }, filePath + ':' + line);
-    pathLink.addEventListener('click', () => code.focus());
-    proof.append(pathLink, code);
+    proof.append(renderCodeFrame(filePath, line, source, sourceText));
     panel.append(proof);
   } else {
-    panel.append(htmlEl('p', { class: 'dg-source-empty' }, 'No declaration detected in this file.'));
+    panel.append(htmlEl('p', { class: 'dg-empty' }, 'No declaration detected in this file. Choose another file from the list.'));
   }
   const counts = [
     [record.definitions.length, 'Definitions'],
@@ -129,10 +145,12 @@ const agentNotes = {
 function renderAgentRecord(panel, checks, state, evidence) {
   if (!checks.length) {
     const noRecording = state === 'recorded' && document.documentElement.classList.contains('dg-no-recording');
-    panel.append(htmlEl('p', {}, noRecording ? 'No hosted-model comparison has been recorded yet.' : agentNotes[state]));
+    const empty = htmlEl('div', { class: 'dg-empty' });
+    empty.append(htmlEl('p', {}, noRecording ? 'No hosted-model comparison has been recorded yet.' : agentNotes[state]));
     if (state === 'recorded' && !noRecording) {
-      panel.append(htmlEl('a', { class: 'dg-text-link', href: '?review=1#dg-review-title' }, 'Open recorded comparison'));
+      empty.append(htmlEl('a', { class: 'dg-text-link', href: '?review=1#dg-review-title' }, 'Open recorded comparison'));
     }
+    panel.append(empty);
     return;
   }
   const paired = checks.find(({ question }) => question.id === evidence?.question?.id);
@@ -162,7 +180,7 @@ function renderAgentRecord(panel, checks, state, evidence) {
   panel.append(details);
 }
 
-export function renderFileRecord(container, record, state, evidence) {
+export function renderFileRecord(container, record, state, evidence, sourceText) {
   container.replaceChildren();
   if (!record) {
     container.append(htmlEl('h2', { id: 'dg-record-title' }, 'No source files'));
@@ -173,7 +191,7 @@ export function renderFileRecord(container, record, state, evidence) {
   const pair = htmlEl('div', { class: 'dg-pair dg-record__pair' });
   const source = htmlEl('section', { class: 'dg-record__panel' });
   source.append(htmlEl('h3', {}, 'Source'));
-  renderSourceRecord(source, record, evidence);
+  renderSourceRecord(source, record, evidence, sourceText);
   const agent = htmlEl('section', { class: 'dg-record__panel' });
   agent.append(htmlEl('h3', {}, 'Agent'));
   renderAgentRecord(agent, record.checks, state, evidence);
@@ -231,17 +249,103 @@ export function renderMap(container, index, isAgent, selectFile) {
   container.replaceChildren(svg, caption);
 }
 
+const percent = (score) => (score * 100).toFixed(1) + '%';
+
+export function outcomeOf({ baseline, steered }) {
+  if (steered > baseline) return 'better';
+  if (steered < baseline) return 'worse';
+  return 'same';
+}
+
+const outcomeLabels = { better: 'Improved', worse: 'Worse', same: 'Unchanged' };
+
+function countOutcomes(rows) {
+  const counts = { better: 0, worse: 0, same: 0 };
+  for (const row of rows) counts[outcomeOf(row)] += 1;
+  return counts;
+}
+
+function scoreBar(score, kind) {
+  const track = htmlEl('span', { class: 'dg-bar dg-bar--' + kind, 'aria-hidden': 'true' });
+  const fill = htmlEl('span', { class: 'dg-bar__fill' });
+  fill.style.width = Math.max(0, Math.min(1, score)) * 100 + '%';
+  track.append(fill);
+  return track;
+}
+
 export function renderComparison(container, withoutSteering, withSteering) {
-  const measure = htmlEl('dl', { class: 'dg-pair dg-comparison' });
-  for (const [label, score] of [['Without steering', withoutSteering], ['With steering', withSteering]]) {
+  const measure = htmlEl('dl', { class: 'dg-comparison' });
+  for (const [label, score, kind] of [['Without steering', withoutSteering, 'base'], ['With steering', withSteering, 'steer']]) {
     const item = htmlEl('div', { class: 'dg-score' });
-    item.append(htmlEl('dt', {}, label), htmlEl('dd', {}, 'F1 ' + (score * 100).toFixed(1) + '%'));
+    const value = htmlEl('dd', { class: 'dg-score__value' }, 'F1 ' + percent(score));
+    item.append(htmlEl('dt', {}, label), value, scoreBar(score, kind));
     measure.append(item);
   }
+  const delta = (withSteering - withoutSteering) * 100;
+  const change = htmlEl('div', { class: 'dg-score dg-score--delta' });
+  change.append(htmlEl('dt', {}, 'Change in points'), htmlEl('dd', { class: 'dg-score__value dg-delta--' + (delta > 0 ? 'better' : delta < 0 ? 'worse' : 'same') },
+    (delta > 0 ? '+' : '') + delta.toFixed(1)));
+  measure.append(change);
   container.replaceChildren(measure);
 }
 
-export function renderRecordedEvaluation(container, evaluation) {
+function renderOutcomeStrip(rows) {
+  const counts = countOutcomes(rows);
+  const wrap = htmlEl('div', { class: 'dg-outcomes' });
+  const strip = htmlEl('ol', { class: 'dg-strip', 'aria-label': 'Outcome for each held-out question in recorded order' });
+  rows.forEach((row, index) => {
+    const kind = outcomeOf(row);
+    strip.append(htmlEl('li', { class: 'dg-strip__cell dg-strip__cell--' + kind, title: 'Question ' + (index + 1) + ': ' + outcomeLabels[kind] }));
+  });
+  const legend = htmlEl('ul', { class: 'dg-legend' });
+  for (const kind of ['better', 'worse', 'same']) {
+    const item = htmlEl('li', { class: 'dg-legend__item dg-legend__item--' + kind });
+    item.append(htmlEl('span', { class: 'dg-legend__swatch', 'aria-hidden': 'true' }), htmlEl('strong', {}, String(counts[kind])), ' ' + outcomeLabels[kind].toLowerCase());
+    legend.append(item);
+  }
+  wrap.append(strip, legend);
+  return wrap;
+}
+
+/** Agent pane summary when the saved run used the repository on screen. */
+export function renderAgentSummary(container, evaluation, questionId) {
+  const box = htmlEl('div', { class: 'dg-agent-summary' });
+  const row = evaluation.heldOut.find(({ id }) => id === questionId);
+  if (row) {
+    const kind = outcomeOf(row);
+    const line = htmlEl('div', { class: 'dg-agent-question' });
+    line.append(htmlEl('p', {}, 'This question: ' + percent(row.baseline) + ' without steering, ' + percent(row.steered) + ' with it.'),
+      htmlEl('span', { class: 'dg-badge dg-badge--' + kind }, outcomeLabels[kind]));
+    box.append(line);
+  }
+  box.append(htmlEl('p', {}, evaluation.model + ' answered 20 held-out questions about this repository, once without steering and once with it.'));
+  const scores = htmlEl('div');
+  renderComparison(scores, evaluation.withoutSteering, evaluation.withSteering);
+  box.append(scores, renderOutcomeStrip(evaluation.heldOut),
+    htmlEl('a', { class: 'dg-text-link', href: '?review=1#dg-review-title' }, 'Open all 20 questions'));
+  container.replaceChildren(box);
+}
+
+/** Compact result for the first screen: scores, delta and one cell per question. */
+export function renderPreview(container, evaluation, kiro) {
+  const model = evaluation.provenance === 'fixture' ? 'Synthetic test recording' : evaluation.model;
+  const meta = htmlEl('p', { class: 'dg-caption' }, model + ' on ' + evaluation.repository + ' @ ' + evaluation.commit.slice(0, 7) + ', one run');
+  const scores = htmlEl('div');
+  renderComparison(scores, evaluation.withoutSteering, evaluation.withSteering);
+  const actions = htmlEl('p', { class: 'dg-preview__actions' });
+  actions.append(htmlEl('a', { class: 'dg-text-link', href: '?review=1#dg-review-title' }, 'Open all 20 questions'));
+  const parts = [meta, scores, renderOutcomeStrip(evaluation.heldOut), actions];
+  if (kiro) {
+    const line = htmlEl('p', { class: 'dg-preview__kiro' });
+    line.append('Kiro CLI on the same questions: ' + kiro.heldOut.meanF1WithoutSteering.toFixed(2) + ' without, ' +
+      kiro.heldOut.meanF1WithSteering.toFixed(2) + ' with steering. ');
+    line.append(htmlEl('a', { class: 'dg-text-link', href: 'kiro-compare.html' }, 'See the Kiro run'));
+    parts.push(line);
+  }
+  container.replaceChildren(...parts);
+}
+
+export function renderRecordedEvaluation(container, evaluation, questionText = new Map()) {
   const label = evaluation.provenance === 'fixture'
     ? 'Synthetic test recording. No model was called.'
     : (evaluation.provenance === 'openai' ? 'Recorded OpenAI evaluation. ' : 'Recorded Anthropic evaluation. ') + 'Playback makes no model request.';
@@ -252,19 +356,40 @@ export function renderRecordedEvaluation(container, evaluation) {
   }, evaluation.repository + ' @ ' + evaluation.commit.slice(0, 12));
   const method = htmlEl('p', { class: 'dg-caption dg-review-meta' });
   method.append(source, ' / ' + evaluation.model + ' / ' + evaluation.recordedAt);
-  const setup = htmlEl('p', { class: 'dg-caption dg-review-meta' },
+  const setup = htmlEl('p', { class: 'dg-caption' },
     'Seed ' + evaluation.seed + ', three responses per training question, one response per question in each held-out pass.');
   const scores = htmlEl('div');
   renderComparison(scores, evaluation.withoutSteering, evaluation.withSteering);
 
-  const rows = htmlEl('ol', { class: 'dg-definitions' });
-  for (const { id, baseline, steered } of evaluation.heldOut) {
-    const row = htmlEl('li');
-    row.append(htmlEl('code', {}, id), htmlEl('span', { class: 'dg-caption' },
-      'Without ' + (100 * baseline).toFixed(1) + '% / With ' + (100 * steered).toFixed(1) + '%'));
-    rows.append(row);
+  const order = { better: 0, worse: 1, same: 2 };
+  const rows = evaluation.heldOut.map((row, index) => ({ ...row, index })).sort((a, b) =>
+    order[outcomeOf(a)] - order[outcomeOf(b)] || (b.steered - b.baseline) - (a.steered - a.baseline) || a.index - b.index);
+  const table = htmlEl('table', { class: 'dg-table' });
+  table.append(htmlEl('caption', { class: 'dg-caption' }, 'Held-out questions, improved first. F1 per question.'));
+  const head = htmlEl('tr');
+  for (const name of ['Question', 'Without', 'With', 'Result']) head.append(htmlEl('th', { scope: 'col' }, name));
+  const thead = htmlEl('thead');
+  thead.append(head);
+  const tbody = htmlEl('tbody');
+  for (const row of rows) {
+    const kind = outcomeOf(row);
+    const tr = htmlEl('tr', { class: 'dg-row--' + kind });
+    const question = htmlEl('td');
+    const text = questionText.get(row.id);
+    if (text) question.append(htmlEl('span', { class: 'dg-table__question' }, text));
+    question.append(htmlEl('code', { class: 'dg-table__id' }, row.id));
+    const cell = (score, barKind) => {
+      const td = htmlEl('td', { class: 'dg-table__score' });
+      td.append(htmlEl('span', {}, percent(score)), scoreBar(score, barKind));
+      return td;
+    };
+    const result = htmlEl('td');
+    result.append(htmlEl('span', { class: 'dg-badge dg-badge--' + kind }, outcomeLabels[kind]));
+    tr.append(question, cell(row.baseline, 'base'), cell(row.steered, 'steer'), result);
+    tbody.append(tr);
   }
-  const details = htmlEl('details', { class: 'dg-review-meta' });
-  details.append(htmlEl('summary', {}, 'View all 20 question scores'), rows);
-  container.replaceChildren(description, method, setup, scores, details);
+  table.append(thead, tbody);
+  const scroller = htmlEl('div', { class: 'dg-table-wrap' });
+  scroller.append(table);
+  container.replaceChildren(description, method, setup, scores, renderOutcomeStrip(evaluation.heldOut), scroller);
 }

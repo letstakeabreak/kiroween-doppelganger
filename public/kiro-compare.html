@@ -4,40 +4,83 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kiro CLI comparison | Doppelgänger</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='4' width='15' height='22' rx='3' fill='none' stroke='%231F2123' stroke-width='3'/%3E%3Crect x='14' y='8' width='15' height='22' rx='3' fill='%230B65DF'/%3E%3C/svg%3E">
 <style>
-:root{color-scheme:light;--paper:#f8f7f3;--ink:#1f2123;--secondary:#53565f;--surface:#eeede8;--divider:#d8d7d1;--accent:#2545b8;--sans:"SF Pro Text","SF Pro",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--mono:"SF Mono",Menlo,Consolas,monospace;font:16px/1.6 var(--sans);color:var(--ink);background:var(--paper)}
-*{box-sizing:border-box}body{margin:0}header{border-bottom:1px solid var(--divider);padding:16px 0}
-.shell{width:min(1080px,calc(100% - 64px));margin-inline:auto}
-a{color:var(--accent);font-weight:600}h1{font-size:34px;letter-spacing:-.025em;margin:32px 0 8px}p{margin:0 0 8px;max-width:760px}
-.meta{color:var(--secondary);font-size:14px}
-.scores{display:flex;gap:56px;margin:28px 0}.scores div{font-size:15px;color:var(--secondary)}.scores b{display:block;font-size:44px;color:var(--ink);letter-spacing:-.03em}
-table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--divider);vertical-align:top}th{color:var(--secondary);font-weight:600}
-td.s{font-family:var(--mono);width:90px}tr.hit td{background:#e9edf9}.note{margin:20px 0 40px;color:var(--secondary);font-size:14px}
+/* Same tokens as src/style.css. This page is served as a static file. */
+:root{color-scheme:light;--bg:#fff;--surface:#f5f5f7;--ink:#1f2123;--secondary:#6e6e73;--divider:#e5e5e7;--accent:#0b65df;--better:#1a7f37;--better-soft:#e6f4ea;--worse:#c4302b;--same-soft:#ececef;
+--sans:"SF Pro Text","SF Pro",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--display:"SF Pro Display",var(--sans);--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+font:17px/1.6 var(--sans);letter-spacing:-.015em;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box}body{margin:0;word-break:keep-all;overflow-wrap:break-word}h1,h2,p,ul,ol,dl,dd{margin:0}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.shell{width:min(1280px,calc(100% - 64px));margin-inline:auto}
+header{border-bottom:1px solid var(--divider)}header .shell{display:flex;align-items:center;justify-content:space-between;min-height:56px}
+.brand{display:inline-flex;align-items:center;gap:12px;min-height:44px;font-size:19px;font-weight:700;letter-spacing:-.03em;color:var(--ink)}
+.mark{position:relative;width:24px;height:24px}.mark::before,.mark::after{content:"";position:absolute;width:12px;height:17px;border-radius:3px}.mark::before{top:2px;left:1px;border:2px solid var(--ink)}.mark::after{bottom:1px;right:1px;background:var(--accent)}
+.nav{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:12px;font-size:16px;color:var(--ink)}.nav:hover{background:var(--surface);text-decoration:none}
+main{padding:64px 0 96px}
+h1{font-family:var(--display);font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1.25;text-wrap:balance}
+.lead{margin-top:8px;max-width:640px;color:var(--secondary)}
+.meta{margin-top:16px;color:var(--secondary);font-size:14px;line-height:1.45;font-family:var(--mono);letter-spacing:0;overflow-wrap:anywhere}
+.scores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:32px}
+.score{display:flex;flex-direction:column;gap:8px;padding:16px 24px;border-radius:12px;background:var(--surface)}
+.score dt{color:var(--secondary);font-size:16px}.score dd{font-family:var(--display);font-size:32px;font-weight:700;letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums}
+.bar{display:block;height:8px;border-radius:999px;background:var(--same-soft);overflow:hidden}.bar i{display:block;height:100%;background:#8e8e93}.bar.steer i{background:var(--accent)}
+.better{color:var(--better)}
+.strip{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px;margin-top:24px;list-style:none;padding:0}.strip li{height:32px;border-radius:4px;background:var(--same-soft)}.strip li.b{background:var(--better)}.strip li.w{background:var(--worse)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:12px;list-style:none;padding:0;color:var(--secondary);font-size:16px}.legend li{display:inline-flex;align-items:center;gap:8px}.legend strong{color:var(--ink)}.sw{width:12px;height:12px;border-radius:3px;background:var(--same-soft)}.sw.b{background:var(--better)}.sw.w{background:var(--worse)}
+.note{margin-top:32px;padding:16px 24px;border-radius:12px;background:var(--surface);max-width:none}.note p{max-width:760px}
+.wrap{margin-top:48px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}caption{text-align:left;padding-bottom:8px;color:var(--secondary);font-size:14px}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--divider);vertical-align:middle}th{color:var(--secondary);font-size:14px;font-weight:600;padding:8px 16px}
+td.s{width:120px;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;padding:0 12px;border-radius:999px;font-size:14px;font-weight:600;line-height:28px;background:var(--surface);color:var(--secondary);white-space:nowrap}.badge.b{background:var(--better-soft);color:var(--better)}
+.status{margin-top:24px;padding:12px 16px;border-radius:12px;background:var(--surface)}.status.err{background:#fbeae9;color:#9e2420}
+[hidden]{display:none!important}
+@media (max-width:767px){.shell{width:calc(100% - 32px)}main{padding:48px 0 64px}h1{font-size:28px}.scores{grid-template-columns:1fr 1fr;gap:8px}.scores .d{grid-column:1/-1}.score{padding:16px}.score dd{font-size:24px}.strip{gap:2px}.strip li{height:24px}th:nth-child(4),td:nth-child(4){display:none}td.s{width:72px}th,td{padding:12px 8px}.nav{font-size:14px;padding:0 8px}}
 </style>
 </head>
 <body>
-<header><div class="shell"><a href="./">Doppelgänger</a></div></header>
+<header><div class="shell"><a class="brand" href="./"><span class="mark" aria-hidden="true"></span>Doppelgänger</a><a class="nav" href="./?review=1#dg-review-title">Recorded comparison</a></div></header>
 <main class="shell">
-<h1>Kiro CLI comparison</h1>
+<h1>Kiro CLI on the same 20 questions</h1>
+<p class="lead">Kiro answered the held-out questions once without steering and once with a steering file built from the facts it missed in training.</p>
 <p class="meta" id="meta">Loading the recorded run…</p>
-<div class="scores" id="scores" hidden>
-<div><b id="without"></b>Held-out mean F1 without steering</div>
-<div><b id="with"></b>Held-out mean F1 with steering</div>
+<p class="status" id="status" role="status">Loading the recorded run…</p>
+<div id="body" hidden>
+<dl class="scores">
+<div class="score"><dt>Without steering</dt><dd id="without"></dd><span class="bar"><i id="bwithout"></i></span></div>
+<div class="score"><dt>With steering</dt><dd id="with"></dd><span class="bar steer"><i id="bwith"></i></span></div>
+<div class="score d"><dt>Change</dt><dd id="delta" class="better"></dd></div>
+</dl>
+<ol class="strip" id="strip" aria-label="Outcome for each held-out question in recorded order"></ol>
+<ul class="legend" id="legend"></ul>
+<div class="note"><p>Kiro got only the file tree, README and package.json and no tools. One run with one answer per question, so this shows that steering carries facts, not that it improves understanding in general.</p></div>
+<div class="wrap"><table><caption>Held-out questions, improved first. Mean F1 per question.</caption><thead><tr><th scope="col">Question</th><th scope="col">Without</th><th scope="col">With</th><th scope="col">Result</th></tr></thead><tbody id="rows"></tbody></table></div>
 </div>
-<p class="note" id="note" hidden>Kiro got only the file tree, README and package.json and no tools. The steering file was built from the definitions Kiro missed on the training questions. One run, one answer per question, so this shows that steering carries facts, not that it improves understanding in general.</p>
-<table id="rows" hidden><thead><tr><th>Held-out question</th><th>Without</th><th>With</th></tr></thead><tbody></tbody></table>
 </main>
 <script>
-fetch('kiro-compare.json').then(r=>r.json()).then(d=>{
+const $=(id)=>document.getElementById(id);
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+const kind=(q)=>q.with>q.without?'b':q.with<q.without?'w':'s';
+const label={b:'Improved',w:'Worse',s:'Unchanged'};
+fetch('kiro-compare.json').then(r=>{if(!r.ok)throw new Error();return r.json();}).then(d=>{
   const h=d.heldOut;
-  document.getElementById('meta').textContent=d.agent+' | '+d.repository+' @ '+d.commit.slice(0,12)+' | seed '+d.seed+' | '+d.recordedAt;
-  document.getElementById('without').textContent=h.meanF1WithoutSteering.toFixed(2);
-  document.getElementById('with').textContent=h.meanF1WithSteering.toFixed(2);
-  const tb=document.querySelector('#rows tbody');
-  for(const q of h.perQuestion){const tr=document.createElement('tr');if(q.with>q.without)tr.className='hit';
-    const a=document.createElement('td');a.textContent=q.text;const b=document.createElement('td');b.className='s';b.textContent=q.without.toFixed(2);const c=document.createElement('td');c.className='s';c.textContent=q.with.toFixed(2);tr.append(a,b,c);tb.append(tr);}
-  for(const id of ['scores','note','rows'])document.getElementById(id).hidden=false;
-}).catch(()=>{document.getElementById('meta').textContent='The recorded run could not be loaded.';});
+  $('meta').textContent=d.agent+' / '+d.repository+' @ '+d.commit.slice(0,12)+' / seed '+d.seed+' / '+d.recordedAt;
+  $('without').textContent=h.meanF1WithoutSteering.toFixed(2);
+  $('with').textContent=h.meanF1WithSteering.toFixed(2);
+  $('bwithout').style.width=h.meanF1WithoutSteering*100+'%';
+  $('bwith').style.width=h.meanF1WithSteering*100+'%';
+  const delta=h.meanF1WithSteering-h.meanF1WithoutSteering;
+  $('delta').textContent=(delta>0?'+':'')+delta.toFixed(2);
+  const counts={b:0,w:0,s:0};
+  h.perQuestion.forEach((q,i)=>{const k=kind(q);counts[k]++;const c=el('li',k);c.title='Question '+(i+1)+': '+label[k];$('strip').append(c);});
+  for(const k of ['b','w','s']){const li=el('li');li.append(el('span','sw '+k),el('strong','',String(counts[k])),' '+label[k].toLowerCase());$('legend').append(li);}
+  const order={b:0,w:1,s:2};
+  [...h.perQuestion].sort((a,b)=>order[kind(a)]-order[kind(b)]).forEach(q=>{
+    const tr=el('tr');tr.append(el('td','',q.text),el('td','s',q.without.toFixed(2)),el('td','s',q.with.toFixed(2)));
+    const r=el('td');r.append(el('span','badge '+kind(q),label[kind(q)]));tr.append(r);$('rows').append(tr);});
+  $('status').hidden=true;$('body').hidden=false;
+}).catch(()=>{$('meta').textContent='';const s=$('status');s.className='status err';s.setAttribute('role','alert');s.textContent='The recorded Kiro run could not be loaded. Reload the page or open the recorded comparison instead.';});
 </script>
 </body>
 </html>
