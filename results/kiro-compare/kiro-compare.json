@@ -17,101 +17,121 @@
     "perQuestion": [
       {
         "id": "q-imp-b739b3c3",
+        "text": "What does test-d/fetch-extensions.ts import from expect-type?",
         "without": 0,
         "with": 0
       },
       {
         "id": "q-imp-73f59f4a",
+        "text": "What does source/core/Ky.ts import from ../errors/HTTPError.js?",
         "without": 0,
         "with": 0
       },
       {
         "id": "q-imp-b3c3797c",
+        "text": "What does source/utils/merge.ts import from ./is.js?",
         "without": 0,
         "with": 0
       },
       {
         "id": "q-def-529a010d",
+        "text": "Which file defines usualFormBoundarySize?",
         "without": 0,
         "with": 0
       },
       {
         "id": "q-call-f3edffea",
+        "text": "Which files call isForceRetryError?",
         "without": 0,
         "with": 0
       },
       {
         "id": "q-imp-79c86fd9",
+        "text": "What does source/utils/options.ts import from ../core/constants.js?",
         "without": 0,
         "with": 0
       },
       {
         "id": "q-def-eb2dc220",
+        "text": "Which file defines okFetch?",
         "without": 0,
         "with": 0
       },
       {
         "id": "q-def-5ff1e2b4",
+        "text": "Which file defines deepMerge?",
         "without": 0,
         "with": 0
       },
       {
         "id": "q-call-cfbc8f56",
+        "text": "Which files call isRequest?",
         "without": 0,
         "with": 0
       },
       {
         "id": "q-call-fd9e5cf1",
+        "text": "Which files call createResponseLike?",
         "without": 0,
         "with": 0
       },
       {
         "id": "q-call-5c3c6412",
+        "text": "Which files call createSchemaCallTracker?",
         "without": 0,
         "with": 0
       },
       {
         "id": "q-imp-b186567a",
+        "text": "What does source/types/ResponsePromise.ts import from ky?",
         "without": 0,
         "with": 0
       },
       {
         "id": "q-def-32f3fd42",
+        "text": "Which file defines withPerformance?",
         "without": 0,
         "with": 1
       },
       {
         "id": "q-imp-6bdfee2c",
+        "text": "What does source/types/ky.ts import from ./ResponsePromise.js?",
         "without": 0,
         "with": 0
       },
       {
         "id": "q-def-9d956135",
+        "text": "Which file defines echoHeaders?",
         "without": 0,
         "with": 0
       },
       {
         "id": "q-imp-a2beafe2",
+        "text": "What does source/types/options.ts import from ./hooks.js?",
         "without": 0,
         "with": 0
       },
       {
         "id": "q-call-0caf1b95",
+        "text": "Which files call isMergeable?",
         "without": 0,
         "with": 0
       },
       {
         "id": "q-call-4b263747",
+        "text": "Which files call appendSearchParameters?",
         "without": 0,
         "with": 0
       },
       {
         "id": "q-def-7f3d6aa2",
+        "text": "Which file defines appendSearchParameters?",
         "without": 0,
         "with": 0
       },
       {
         "id": "q-imp-016b71e4",
+        "text": "What does source/errors/SchemaValidationError.ts import from ky?",
         "without": 0,
         "with": 0
       }

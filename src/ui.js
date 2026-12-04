@@ -128,8 +128,9 @@ const agentNotes = {
 
 function renderAgentRecord(panel, checks, state, evidence) {
   if (!checks.length) {
-    panel.append(htmlEl('p', {}, agentNotes[state]));
-    if (state === 'recorded') {
+    const noRecording = state === 'recorded' && document.documentElement.classList.contains('dg-no-recording');
+    panel.append(htmlEl('p', {}, noRecording ? 'No hosted-model comparison has been recorded yet.' : agentNotes[state]));
+    if (state === 'recorded' && !noRecording) {
       panel.append(htmlEl('a', { class: 'dg-text-link', href: '?review=1#dg-review-title' }, 'Open recorded comparison'));
     }
     return;

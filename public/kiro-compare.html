@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiro CLI comparison | Doppelgänger</title>
+<style>
+:root{color-scheme:light;--paper:#f8f7f3;--ink:#1f2123;--secondary:#53565f;--surface:#eeede8;--divider:#d8d7d1;--accent:#2545b8;--sans:"SF Pro Text","SF Pro",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--mono:"SF Mono",Menlo,Consolas,monospace;font:16px/1.6 var(--sans);color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}body{margin:0}header{border-bottom:1px solid var(--divider);padding:16px 0}
+.shell{width:min(1080px,calc(100% - 64px));margin-inline:auto}
+a{color:var(--accent);font-weight:600}h1{font-size:34px;letter-spacing:-.025em;margin:32px 0 8px}p{margin:0 0 8px;max-width:760px}
+.meta{color:var(--secondary);font-size:14px}
+.scores{display:flex;gap:56px;margin:28px 0}.scores div{font-size:15px;color:var(--secondary)}.scores b{display:block;font-size:44px;color:var(--ink);letter-spacing:-.03em}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--divider);vertical-align:top}th{color:var(--secondary);font-weight:600}
+td.s{font-family:var(--mono);width:90px}tr.hit td{background:#e9edf9}.note{margin:20px 0 40px;color:var(--secondary);font-size:14px}
+</style>
+</head>
+<body>
+<header><div class="shell"><a href="./">Doppelgänger</a></div></header>
+<main class="shell">
+<h1>Kiro CLI comparison</h1>
+<p class="meta" id="meta">Loading the recorded run…</p>
+<div class="scores" id="scores" hidden>
+<div><b id="without"></b>Held-out mean F1 without steering</div>
+<div><b id="with"></b>Held-out mean F1 with steering</div>
+</div>
+<p class="note" id="note" hidden>Kiro got only the file tree, README and package.json and no tools. The steering file was built from the definitions Kiro missed on the training questions. One run, one answer per question, so this shows that steering carries facts, not that it improves understanding in general.</p>
+<table id="rows" hidden><thead><tr><th>Held-out question</th><th>Without</th><th>With</th></tr></thead><tbody></tbody></table>
+</main>
+<script>
+fetch('kiro-compare.json').then(r=>r.json()).then(d=>{
+  const h=d.heldOut;
+  document.getElementById('meta').textContent=d.agent+' | '+d.repository+' @ '+d.commit.slice(0,12)+' | seed '+d.seed+' | '+d.recordedAt;
+  document.getElementById('without').textContent=h.meanF1WithoutSteering.toFixed(2);
+  document.getElementById('with').textContent=h.meanF1WithSteering.toFixed(2);
+  const tb=document.querySelector('#rows tbody');
+  for(const q of h.perQuestion){const tr=document.createElement('tr');if(q.with>q.without)tr.className='hit';
+    const a=document.createElement('td');a.textContent=q.text;const b=document.createElement('td');b.className='s';b.textContent=q.without.toFixed(2);const c=document.createElement('td');c.className='s';c.textContent=q.with.toFixed(2);tr.append(a,b,c);tb.append(tr);}
+  for(const id of ['scores','note','rows'])document.getElementById(id).hidden=false;
+}).catch(()=>{document.getElementById('meta').textContent='The recorded run could not be loaded.';});
+</script>
+</body>
+</html>

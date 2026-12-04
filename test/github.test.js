@@ -302,7 +302,7 @@ test('fetchFileContents: stops at 1.5 MB and sets truncated', async () => {
     assert.equal(result.truncated, true);
     // Should have fetched 1 file (1 MB), second would exceed limit
     assert.equal(result.files.size, 1);
-    assert.equal(callCount, 2); // first file ok, second file checked and over limit
+    assert.ok(callCount >= 2 && callCount <= 3); // files are fetched in parallel chunks; the second already exceeds the limit
   } finally {
     restoreFetch();
   }
@@ -381,5 +381,42 @@ test('fetchRepoTree: a stalled GitHub request fails with a timeout error instead
   } finally {
     globalThis.fetch = original;
     AbortSignal.timeout = realTimeout;
+  }
+});
+
+test('fetchFileContents: a file that times out once is retried and the analysis still completes', async () => {
+  const original = globalThis.fetch;
+  const seen = new Map();
+  globalThis.fetch = async (url) => {
+    const count = (seen.get(url) ?? 0) + 1;
+    seen.set(url, count);
+    if (url.endsWith('/flaky.js') && count === 1) {
+      const error = new Error('stalled'); error.name = 'TimeoutError'; throw error;
+    }
+    return { ok: true, status: 200, text: async () => 'export const x = 1;' };
+  };
+  try {
+    const result = await fetchFileContents('o', 'r', ['a.js', 'flaky.js', 'b.js']);
+    assert.deepEqual([...result.files.keys()], ['a.js', 'flaky.js', 'b.js']);
+    assert.equal(seen.get('https://raw.githubusercontent.com/o/r/HEAD/flaky.js'), 2);
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test('fetchFileContents: never has more than 8 raw requests in flight', async () => {
+  const original = globalThis.fetch;
+  let inFlight = 0; let peak = 0;
+  globalThis.fetch = async () => {
+    inFlight++; peak = Math.max(peak, inFlight);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    inFlight--;
+    return { ok: true, status: 200, text: async () => 'x' };
+  };
+  try {
+    await fetchFileContents('o', 'r', Array.from({ length: 30 }, (_, i) => `f${i}.js`));
+    assert.ok(peak <= 8 && peak > 1, `peak ${peak}`);
+  } finally {
+    globalThis.fetch = original;
   }
 });

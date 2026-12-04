@@ -300,3 +300,5 @@ details[open] > summary::before { transform: rotate(45deg); }
 .dg-review-link, .dg-review-meta { margin-top: 16px; }
 .dg-review-meta { overflow-wrap: anywhere; }
 #dg-review { margin-bottom: 48px; }
+
+.dg-no-recording .dg-review-link { display: none; }

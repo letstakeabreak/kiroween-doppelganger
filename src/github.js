@@ -205,28 +205,40 @@ export async function fetchRepoTree(repoUrl) {
  * @throws {RateLimitError} On HTTP 403/429.
  * @throws {GitHubFetchError} On other non-2xx responses.
  */
+const FILE_FETCH_CONCURRENCY = 8;
+
+/** One raw file, retried once when GitHub does not answer in time or the connection drops. */
+async function fetchRawFile(owner, repo, path) {
+  const rawUrl = `https://raw.githubusercontent.com/${owner}/${repo}/HEAD/${path}`;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const response = await timedFetch(rawUrl, { headers: { ...authHeaders() } });
+      throwForStatus(response, rawUrl);
+      return await response.text();
+    } catch (error) {
+      const transient = (error instanceof GitHubFetchError && error.status === 0) || error instanceof TypeError;
+      if (!transient || attempt >= 1) throw error;
+    }
+  }
+}
+
 export async function fetchFileContents(owner, repo, paths) {
   const files = new Map();
   let cumulativeBytes = 0;
   let truncated = false;
 
-  for (const path of paths) {
-    const rawUrl = `https://raw.githubusercontent.com/${owner}/${repo}/HEAD/${path}`;
-    const response = await timedFetch(rawUrl, {
-      headers: { ...authHeaders() },
-    });
-    throwForStatus(response, rawUrl);
-
-    const text = await response.text();
-    const byteCount = new TextEncoder().encode(text).length;
-
-    if (cumulativeBytes + byteCount > BYTE_LIMIT) {
-      truncated = true;
-      break;
+  for (let start = 0; start < paths.length && !truncated; start += FILE_FETCH_CONCURRENCY) {
+    const chunk = paths.slice(start, start + FILE_FETCH_CONCURRENCY);
+    const texts = await Promise.all(chunk.map((path) => fetchRawFile(owner, repo, path)));
+    for (const [index, text] of texts.entries()) {
+      const byteCount = new TextEncoder().encode(text).length;
+      if (cumulativeBytes + byteCount > BYTE_LIMIT) {
+        truncated = true;
+        break;
+      }
+      files.set(chunk[index], text);
+      cumulativeBytes += byteCount;
     }
-
-    files.set(path, text);
-    cumulativeBytes += byteCount;
   }
 
   return { files, truncated };

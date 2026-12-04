@@ -187,6 +187,10 @@ repoForm.addEventListener('submit', (event) => {
   if (url && !operation) void analyseRepository(url);
 });
 syncActions();
+// Without a deployed evaluation.json there is nothing to open: hide the playback entry points instead of showing an error page.
+fetch(new URL('evaluation.json', window.location.href), { method: 'HEAD', redirect: 'error' })
+  .then((response) => { if (!response.ok || !/json/i.test(response.headers.get('content-type') ?? '')) document.documentElement.classList.add('dg-no-recording'); })
+  .catch(() => document.documentElement.classList.add('dg-no-recording'));
 if (new URLSearchParams(window.location.search).get('review') === '1') {
   void openRecordedEvaluation();
 }
