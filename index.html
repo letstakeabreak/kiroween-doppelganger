@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Compare the files an AI coding agent describes with what the repository actually contains. Inspect source evidence and test steering on the same questions." />
+    <title>Doppelgänger | Repository evidence and agent agreement</title>
+    <link rel="stylesheet" href="src/style.css" />
+  </head>
+  <body>
+    <a class="dg-skip" href="#dg-main">Skip to repository</a>
+    <header class="dg-header">
+      <div class="dg-shell dg-header__inner">
+        <span class="dg-brand"><span class="dg-mark" aria-hidden="true"></span>Doppelgänger</span>
+      </div>
+    </header>
+
+    <main id="dg-main" class="dg-shell dg-main" data-view="entry" tabindex="-1">
+      <section class="dg-entry" aria-labelledby="dg-title">
+        <div class="dg-entry__intro">
+          <h1 id="dg-title">Compare the source<br class="dg-title-break" /> and the answer.</h1>
+          <p>Check what an AI coding agent says against a repository’s JavaScript and TypeScript files.</p>
+        </div>
+        <form id="dg-repo-form" class="dg-form" autocomplete="off">
+          <label for="dg-repo-url">Public GitHub repository</label>
+          <div class="dg-form__row">
+            <input id="dg-repo-url" type="url" name="repository" spellcheck="false"
+              placeholder="https://github.com/owner/repo" aria-describedby="dg-input-hint" required />
+            <button type="submit" class="dg-button dg-button--primary">Analyse repository</button>
+          </div>
+          <p id="dg-input-hint" class="dg-caption">Open source evidence without a model key.</p>
+        </form>
+        <div id="dg-status" class="dg-status-area"></div>
+        <p class="dg-review-link"><a class="dg-text-link" href="?review=1#dg-review-title">Open recorded comparison</a></p>
+        <div class="dg-entry__preview">
+          <div>
+            <h2>Source</h2>
+            <p>Trace a definition to its file and line.</p>
+          </div>
+          <div>
+            <h2>Agent</h2>
+            <p>Check answers about the same files.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="dg-review" class="dg-experiment" aria-labelledby="dg-review-title" hidden>
+        <div class="dg-model__heading">
+          <h2 id="dg-review-title" tabindex="-1">Recorded comparison</h2>
+          <p>Recalculate the scores for the same 20 held-out questions from a saved run.</p>
+        </div>
+        <div id="dg-review-status" class="dg-status-area"></div>
+        <div id="dg-review-result"></div>
+        <button id="dg-review-run" class="dg-button dg-button--primary" type="button" hidden>Run a new comparison</button>
+      </section>
+
+      <div id="dg-workspace" class="dg-workspace" hidden>
+        <section class="dg-repository" aria-labelledby="dg-repository-title">
+          <h2 id="dg-repository-title"></h2>
+          <div id="dg-coverage"></div>
+        </section>
+
+        <div class="dg-record-layout">
+          <section id="dg-files" class="dg-file-index" aria-labelledby="dg-files-title">
+            <h2 id="dg-files-title">Files</h2>
+            <div id="dg-file-list"></div>
+          </section>
+          <div class="dg-record-body">
+            <section id="dg-record" class="dg-record" aria-labelledby="dg-record-title"></section>
+            <details id="dg-maps" class="dg-maps">
+              <summary>Repository maps</summary>
+              <div class="dg-pair dg-maps__layout">
+                <div>
+                  <h3>True Map</h3>
+                  <div id="dg-true-map"></div>
+                </div>
+                <div>
+                  <h3>Belief Map</h3>
+                  <div id="dg-belief-map"></div>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <div id="dg-question-status" class="dg-status-area"></div>
+        <aside id="dg-limitation" class="dg-limitation"></aside>
+      </div>
+    </main>
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>

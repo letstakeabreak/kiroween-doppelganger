@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "repo-facts": {
+      "command": "node",
+      "args": [
+        "mcp/repo-facts/server.js"
+      ]
+    },
+    "context7": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@upstash/context7-mcp"
+      ]
+    }
+  }
+}

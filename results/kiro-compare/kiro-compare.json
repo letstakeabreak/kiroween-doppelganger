@@ -1,0 +1,121 @@
+{
+  "agent": "Kiro CLI (default model selection, no tools)",
+  "repository": "sindresorhus/ky",
+  "commit": "3541888878c4d303a8bc2ad61815f4e048f55a5d",
+  "recordedAt": "2026-12-04T14:46:40.670Z",
+  "seed": 20261129,
+  "protocol": "batched: one Kiro CLI call per condition, one response per question",
+  "training": {
+    "questions": 20,
+    "meanF1": 0,
+    "wrongDefinitionFacts": 5
+  },
+  "heldOut": {
+    "questions": 20,
+    "meanF1WithoutSteering": 0,
+    "meanF1WithSteering": 0.05,
+    "perQuestion": [
+      {
+        "id": "q-imp-b739b3c3",
+        "without": 0,
+        "with": 0
+      },
+      {
+        "id": "q-imp-73f59f4a",
+        "without": 0,
+        "with": 0
+      },
+      {
+        "id": "q-imp-b3c3797c",
+        "without": 0,
+        "with": 0
+      },
+      {
+        "id": "q-def-529a010d",
+        "without": 0,
+        "with": 0
+      },
+      {
+        "id": "q-call-f3edffea",
+        "without": 0,
+        "with": 0
+      },
+      {
+        "id": "q-imp-79c86fd9",
+        "without": 0,
+        "with": 0
+      },
+      {
+        "id": "q-def-eb2dc220",
+        "without": 0,
+        "with": 0
+      },
+      {
+        "id": "q-def-5ff1e2b4",
+        "without": 0,
+        "with": 0
+      },
+      {
+        "id": "q-call-cfbc8f56",
+        "without": 0,
+        "with": 0
+      },
+      {
+        "id": "q-call-fd9e5cf1",
+        "without": 0,
+        "with": 0
+      },
+      {
+        "id": "q-call-5c3c6412",
+        "without": 0,
+        "with": 0
+      },
+      {
+        "id": "q-imp-b186567a",
+        "without": 0,
+        "with": 0
+      },
+      {
+        "id": "q-def-32f3fd42",
+        "without": 0,
+        "with": 1
+      },
+      {
+        "id": "q-imp-6bdfee2c",
+        "without": 0,
+        "with": 0
+      },
+      {
+        "id": "q-def-9d956135",
+        "without": 0,
+        "with": 0
+      },
+      {
+        "id": "q-imp-a2beafe2",
+        "without": 0,
+        "with": 0
+      },
+      {
+        "id": "q-call-0caf1b95",
+        "without": 0,
+        "with": 0
+      },
+      {
+        "id": "q-call-4b263747",
+        "without": 0,
+        "with": 0
+      },
+      {
+        "id": "q-def-7f3d6aa2",
+        "without": 0,
+        "with": 0
+      },
+      {
+        "id": "q-imp-016b71e4",
+        "without": 0,
+        "with": 0
+      }
+    ]
+  },
+  "steeringBytes": 423
+}

@@ -1,0 +1,10 @@
+{
+  "name": "repo-facts",
+  "version": "1.0.0",
+  "description": "Doppelgänger repo-facts MCP server — exposes get_facts and who_defines over stdio.",
+  "type": "module",
+  "main": "server.js",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2"
+  }
+}
